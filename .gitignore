@@ -27,3 +27,5 @@ coverage/
 # OS
 .DS_Store
 Thumbs.db
+
+deploy/docker-compose.local.yml

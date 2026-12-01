@@ -1,0 +1,43 @@
+server:
+  port: 8081
+
+spring:
+  config:
+    import: optional:file:.env[.properties],optional:file:../../.env[.properties]
+  application:
+    name: auth-service
+  datasource:
+    url: ${AUTH_DB_URL:jdbc:postgresql://localhost:5433/auth_db}
+    username: ${AUTH_DB_USER:auth}
+    password: ${AUTH_DB_PASSWORD:auth}
+  jpa:
+    hibernate:
+      ddl-auto: validate   # le schéma est géré par Flyway
+    open-in-view: false
+  flyway:
+    enabled: true
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    producer:
+      acks: all
+      properties:
+        max.block.ms: 3000   # ne pas bloquer une requête HTTP si Kafka est indisponible
+
+app:
+  jwt:
+    issuer: ${JWT_ISSUER:smart-campus}   # identique à la gateway
+    access-ttl: PT15M
+    refresh-ttl: P7D
+    private-key: ${JWT_PRIVATE_KEY:}     # PEM PKCS8 ; vide = clé éphémère (dev)
+    public-key: ${JWT_PUBLIC_KEY:}       # PEM X509
+  password-reset-ttl: PT30M
+  frontend-url: ${FRONTEND_URL:http://localhost:3000}
+  admin:
+    email: ${ADMIN_EMAIL:admin@campus.local}
+    initial-password: ${ADMIN_INITIAL_PASSWORD:}   # jamais en dur
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
